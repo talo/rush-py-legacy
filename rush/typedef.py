@@ -390,7 +390,13 @@ def type_from_typedef(res: Any) -> RushType[Any]:
                 if isinstance(res["t"], dict):
                     return UnionKind({k: type_from_typedef(v) for k, v in res["t"].items()})
                 else:
-                    return UnionKind(tuple(type_from_typedef(list(v.items())[0]) for v in res["t"]))
+                    ts = []
+                    for v in res["t"]:
+                        if isinstance(v, str):
+                            ts.append(LiteralKind("string"))
+                        if isinstance(v, dict):
+                            ts.append(type_from_typedef(list(v.items())[0]))
+                    return UnionKind(tuple(ts))
             elif res["k"] == "array":
                 return ArrayKind(type_from_typedef(res["t"]))
             elif res["k"] == "tuple":
