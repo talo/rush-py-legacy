@@ -10,6 +10,7 @@ from typing import Any, Generic, Literal, Tuple, TypeVar, Union
 from uuid import UUID
 
 from rush.graphql_client.upload_large_object import UploadLargeObjectUploadLargeObjectDescriptor
+from rush.graphql_client.fragments import ObjectFieldsObject
 
 try:
     from typing import Unpack
@@ -315,12 +316,7 @@ class ObjectKind(Generic[T], RushType[T]):
     def matches(self, other: Path | StringIO | BytesIO | Any) -> tuple[bool, str | None]:
         if isinstance(
             other,
-            (
-                _RushObject,
-                Path,
-                StringIO,
-                UploadLargeObjectUploadLargeObjectDescriptor,
-            ),
+            (_RushObject, Path, StringIO, UploadLargeObjectUploadLargeObjectDescriptor, ObjectFieldsObject),
         ):
             return (True, None)
         else:
