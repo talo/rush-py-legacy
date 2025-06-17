@@ -628,10 +628,7 @@ class BaseProvider:
         return res
 
     async def eval_rex(
-        self,
-        rex_fn: str,
-        name: str | None = None,
-        wait_for_result: bool | None = None
+        self, rex_fn: str, name: str | None = None, wait_for_result: bool | None = None
     ) -> EvalEval:
         if not self.project_id:
             raise Exception("Please set up a project first with client.create_project and client.set_project")
@@ -639,9 +636,7 @@ class BaseProvider:
         res = await self.client.eval(input)
         if res.id:
             ui_url = UI_URL_MAP[self.client.url.strip("/")]
-            print(
-                f"View your submission at {ui_url}/project/{self.project_id}/runs?selectedRunId={res.id}"
-            )
+            print(f"View your submission at {ui_url}/project/{self.project_id}/runs?selectedRunId={res.id}")
         if wait_for_result:
             return (await self.poll_run(res.id)).result
         return res
@@ -981,7 +976,7 @@ class BaseProvider:
                 args=arg_dicts,
                 target=target,
                 resources=resources,
-                out_tags=lot,
+                # out_tags=lot,
                 metadata=CreateMetadata(tags=list(tags)),
             )
         )
@@ -1350,7 +1345,7 @@ class BaseProvider:
                         target,
                         resources,
                         tags,
-                        out_tags=output_tags,
+                        # out_tags=output_tags,
                         restore=restore,
                     )
                     return tuple(
@@ -1439,6 +1434,7 @@ class BaseProvider:
 
         :return: Arguments with files replaced with virtual objects.
         """
+        # print(in_types)
         newargs: list[Any] = []
         for i, arg in enumerate(args):
             if isinstance(arg, Path):
@@ -1453,10 +1449,14 @@ class BaseProvider:
                             arg[key] = obj.object
                 if isinstance(arg, list):
                     arg_list: list[Any] = arg
-                    for j, value in enumerate(arg_list):
-                        if isinstance(value, Path):
-                            obj = await self.upload(value, in_types[i]["t"])
-                            arg[j] = obj.object
+                    if isinstance(in_types, list):
+                        arg = await self.upload_args(arg_list, in_types[i]["t"])
+                    else:
+                        arg = await self.upload_args(arg_list, in_types["t"])
+                    # for j, value in enumerate(arg_list):
+                    #     if isinstance(value, Path):
+                    #         obj = await self.upload(value, in_types[i]["t"])
+                    #         arg[j] = obj.object
                 newargs.append(arg)
         return tuple(newargs)
 
@@ -2046,7 +2046,7 @@ def _make_blocking(provider: BaseProvider, built_fns: dict[str, RushModuleRunner
         "download_module_instance_output",
         "run_benchmark",
         "benchmark",
-        "eval_rex"
+        "eval_rex",
     )
     # for each async function in the provider, create a blocking version
     blocking_versions: dict[str, Callable[..., Any]] = {}
@@ -2195,6 +2195,7 @@ def build_blocking_provider_with_functions(
     asyncio_run(provider.set_default_project())
 
     return provider
+
 
 def build_blocking_provider(
     workspace: str | Path | bool | None = None,
