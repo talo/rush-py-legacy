@@ -1438,7 +1438,7 @@ class BaseProvider:
         newargs: list[Any] = []
         for i, arg in enumerate(args):
             if isinstance(arg, Path):
-                obj = await self.upload(arg, in_types[i])
+                obj = await self.upload(arg, in_types[i] if isinstance(in_types, list) else in_types)
                 newargs.append(obj.object)
             else:
                 # if arg is a record, we need to check if any members are a path
